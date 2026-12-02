@@ -25,6 +25,13 @@ runInNewContext(bundle, {
 }, { timeout: 5000 })
 assert.equal(styles.length, 1, 'Expected exactly one skin stylesheet in the client bundle')
 assert.equal(styles[0], compiled, 'Client CSS is stale; run pnpm build before test:styles')
+// `.module.css` makes lightningcss hash local class selectors. The Office
+// buttons carry DSH's global `dso-mode-action` class, so the selector must
+// stay an attribute match or it silently stops matching in the real GUI.
+assert.ok(
+  compiled.includes('[class*=dso-mode-action]'),
+  'Office chip selector must be an attribute selector so CSS Modules cannot hash it',
+)
 const pkg = JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
 const skin = JSON.parse(await readFile(new URL('skin.json', root), 'utf8'))
 assert.equal(pkg.version, skin.version, 'Package and skin versions must agree')

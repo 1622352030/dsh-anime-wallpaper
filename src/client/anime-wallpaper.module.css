@@ -501,24 +501,34 @@ body[data-dsh-anime-wallpaper] [data-phase='hero'] [class*='scrollBody'] {
 /* ------------------------------------------------------------------ */
 /* New-session Office modes: the chips and the PPT template panel       */
 /* ------------------------------------------------------------------ */
-/* Word and Excel are contributed by separate plugins and do not share
- * PPT's `modeChip` class. Match the hero mode-action cluster as well as
- * the legacy class, without depending on a CSS-module hash or label.
- * DSH clears this cluster's button backgrounds with `!important`, so the
- * unselected veil and hover need the same priority. Selected buttons keep
- * the host's own active fill and colour, and non-hero controls are untouched. */
+/* PPT renders `modeChip` inside its own `modeRow`; Word and Excel are
+ * contributed by the core Office extension as bare `.dso-mode-action`
+ * buttons, siblings of that row inside `heroOptions`. The slots all land in
+ * `heroOptions`, so target that container rather than the old
+ * `_heroModeCluster` wrapper (DSH 0.2.1 dropped it, which is why the two
+ * Office chips fell through to transparent while PPT kept its veil).
+ * `.dso-mode-action` stays as an explicit anchor, and the legacy cluster is
+ * kept for the older harnesses this skin still supports.
+ * DSH clears these buttons' backgrounds with `!important`, so the veil and
+ * hover need the same priority. `aria-pressed` is the core Office buttons'
+ * selected state (`data-selected` is PPT's), and selected buttons keep the
+ * host's own active fill and colour. Non-hero controls stay untouched. */
 
 body[data-dsh-anime-wallpaper] [data-phase='hero'] :is(
     button[class*='modeChip'],
+    button[class*='dso-mode-action'],
+    [class*='heroOptions'] button,
     [class*='_heroModeCluster'] button
-  ):not([data-selected='true']) {
+  ):not([data-selected='true']):not([aria-pressed='true']) {
   background: rgb(var(--aw-veil-rgb) / 0.6) !important;
 }
 
 body[data-dsh-anime-wallpaper] [data-phase='hero'] :is(
     button[class*='modeChip'],
+    button[class*='dso-mode-action'],
+    [class*='heroOptions'] button,
     [class*='_heroModeCluster'] button
-  ):not([data-selected='true']):hover:not(:disabled) {
+  ):not([data-selected='true']):not([aria-pressed='true']):hover:not(:disabled) {
   background: rgb(var(--aw-veil-rgb) / 0.72) !important;
 }
 

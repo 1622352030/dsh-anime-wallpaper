@@ -15,6 +15,7 @@
 
 | 皮肤版本 | 日期 | 兼容 DSH Desktop | 兼容 Harness 内核 | 说明 |
 | --- | --- | --- | --- | --- |
+| `1.4.3` | 2026-12-02 | `0.12.1` | `0.2.1-rc.2` | 修复新会话 Word／Excel 入口蒙版在真实界面仍失效（选择器锚点已过期） |
 | `1.4.2` | 2026-11-27 | `0.12.1` | `0.2.1-rc.2` | 插件页面／弹窗通用兜底（治本）：新插件窗口与弹窗不再逐个补规则 |
 | `1.4.1` | 2026-10-22 | `0.12.1` | `0.2.1-rc.2` | 修复自动化任务页与新会话 Word／Excel 入口蒙版；补充浏览器样式回归检查 |
 | `1.4.0` | 2026-10-22 | `0.12.0` | `0.1.7` | 新增「自动配色」（从壁纸取色重染蒙版，可开关）；修复 Windows 标题栏亮条与左上圆角缺口 |
@@ -37,6 +38,23 @@
 - 每次适配新 DSH 版本，需要同步四处：`package.json` 的 `engines.dsh`、`skin.json` 的 `compatibility`、本文件的表格、`README.md` 的兼容性章节。
 
 ---
+
+## 1.4.3 — 2026-12-02
+
+**适配**：兼容范围沿用 DSH Desktop `0.12.1` / Harness `0.2.1-rc.2`（本次只修样式选择器，未改桌面程序）。
+
+**修复**
+
+- **新会话 Word／Excel 入口蒙版在真实界面仍然失效**：1.4.1 把选择器锚在 `[class*='_heroModeCluster'] button`，但当前 Harness 的 hero 行已换成 `heroOptions` 容器——PPT 在子层 `modeRow` 里带 `modeChip`，Word／Excel 是核心 Office 扩展直接渲染的 `button.dso-mode-action[data-office-mode]`，二者都是其子按钮。结果 PPT 一直有蒙版，Word／Excel 却直接压在壁纸上（截图中框出的两枚按钮）。
+- 选择器改为同时匹配 `button[class*='modeChip']`、`.dso-mode-action`、`[class*='heroOptions'] button` 与旧 `_heroModeCluster`，不依赖构建哈希或按钮文字，也覆盖后续新增的模式按钮。
+- 选中态同时排除 `[data-selected='true']`（PPT）与 `[aria-pressed='true']`（Word／Excel），保留宿主自己的深色选中底与文字色；可用按钮 hover 仍是 72%，禁用不加深。
+- 样式回归页的 fixture 同步成真实结构（`heroWorkspaceRow > heroOptions > modeRow` + 兄弟 `dso-mode-action`），并补上 Office 按下态与「工作区／预设按钮不受影响」用例，避免再出现「用例通过、真实界面失效」。
+
+**验证**
+
+- `pnpm build` 成功；`pnpm test:styles` 确认 bundle 与源 CSS 一致、版本与兼容性元数据一致。
+- Chromium 实跑回归页 **236 项通过、0 项失败**，覆盖源／编译样式、注入顺序、深浅主题、自动配色、选中／按下／禁用／hover、关闭皮肤与作用域边界。
+- 另用真实 hero DOM + 内置壁纸渲染修复前后对照页：修复前只有 PPT 有底色，Word／Excel 透明；修复后三枚 chip 在深色主题下均为 60% 蒙版，位置与 PPT 一致。
 
 ## 1.4.2 — 2026-11-27
 
