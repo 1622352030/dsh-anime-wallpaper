@@ -175,6 +175,24 @@ body[data-dsh-anime-wallpaper] :where(
 }
 
 /* ------------------------------------------------------------------ */
+/* Menus / popovers: keep the designed surface over the wallpaper       */
+/* ------------------------------------------------------------------ */
+/* DSH paints every dropdown card with `--dsw-menu-surface-fill` (light
+ * rgba(252,253,254,.7), dark rgba(48,49,54,.64)) plus a 40px backdrop
+ * blur. That works on the native page, but over a bright wallpaper the
+ * blurred artwork shows through the 64% fill and the card turns mid-grey,
+ * so light labels lose contrast — the agent-preset menu was the visible
+ * case. Re-point the fill on the menu surface itself (the semantic
+ * `data-menu-material` hook) to the same near-opaque veil the dialogs use,
+ * and drop the blur so the fill is what it says it is. Scoped to menus so
+ * unrelated surfaces keep their own values. */
+
+body[data-dsh-anime-wallpaper] [data-menu-material] {
+  --dsw-menu-surface-fill: rgb(var(--aw-veil-rgb) / 0.94);
+  --dsw-menu-backdrop-filter: none;
+}
+
+/* ------------------------------------------------------------------ */
 /* Right column: the track carries the veil                            */
 /* ------------------------------------------------------------------ */
 /* The frame's own `--dsw-alias-bg-base` is cleared to `transparent` at the
@@ -240,6 +258,22 @@ body[data-dsh-anime-wallpaper] [data-phase='hero'] [class*='previewBadge'] {
 body[data-dsh-anime-wallpaper] [data-phase='hero'] button[class*='workspace'],
 body[data-dsh-anime-wallpaper] [data-phase='hero'] button[class*='seat'] {
   background: rgb(var(--aw-veil-rgb) / 0.6);
+}
+
+/* Git branch chip in the same New Session row. The git-graph plugin portals
+ * its BranchChip into `heroWorkspaceRow` (before the `heroOptions` group), and
+ * its hero-seat style `.chipHero` is a deliberately transparent pill, so beside
+ * the veiled workspace and preset chips it read as bare text on the wallpaper.
+ * Match the plugin's own semantic hook rather than its hashed classes; the
+ * forge worktree buttons stay covered by the `heroOptions` rule above. */
+body[data-dsh-anime-wallpaper] [data-phase='hero'] button[data-gitgraph-chip],
+body[data-dsh-anime-wallpaper] [data-phase='hero'] [data-forge-worktree] button {
+  background: rgb(var(--aw-veil-rgb) / 0.6);
+}
+
+body[data-dsh-anime-wallpaper] [data-phase='hero'] button[data-gitgraph-chip]:hover:not(:disabled),
+body[data-dsh-anime-wallpaper] [data-phase='hero'] [data-forge-worktree] button:hover:not(:disabled) {
+  background: rgb(var(--aw-veil-rgb) / 0.72);
 }
 
 body[data-dsh-anime-wallpaper][data-ds-dark-theme] [data-phase='hero'] :is([class*='headlineText'], [class*='_headline']):has([class*='fishHitbox']) {

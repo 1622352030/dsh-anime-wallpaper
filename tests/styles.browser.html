@@ -20,8 +20,14 @@
   let passed = 0;
   let failed = 0;
   const hostCss = `
-    body { --dsw-alias-bg-base: rgb(248,248,246); --dsw-alias-label-primary: rgb(15,17,21); }
-    body[data-ds-dark-theme] { --dsw-alias-label-primary: rgb(249,250,251); }
+    body {
+      --dsw-alias-bg-base: rgb(248,248,246); --dsw-alias-label-primary: rgb(15,17,21);
+      --dsw-menu-surface-fill: rgba(252,253,254,0.7); --dsw-menu-backdrop-filter: blur(40px);
+    }
+    body[data-ds-dark-theme] {
+      --dsw-alias-label-primary: rgb(249,250,251);
+      --dsw-menu-surface-fill: rgba(48,49,54,0.64);
+    }
     section[data-testid="task-manager-page"] { background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
     [class*="_heroModeCluster"] button, button[class*="modeChip"], .dso-mode-action {
       background: transparent !important; color: var(--dsw-alias-label-primary) !important;
@@ -54,10 +60,10 @@
   }
   function runChecks(variant) {
     for (const scenario of [
-      { name: '浅色', dark: false, tint: null, veil: 'rgba(255, 255, 255, 0.6)' },
-      { name: '深色', dark: true, tint: null, veil: 'rgba(0, 0, 0, 0.6)' },
-      { name: '深色自动配色', dark: true, tint: '27 24 25', veil: 'rgba(27, 24, 25, 0.6)' },
-      { name: '浅色自动配色', dark: false, tint: '230 225 222', veil: 'rgba(230, 225, 222, 0.6)' },
+      { name: '浅色', dark: false, tint: null, veil: 'rgba(255, 255, 255, 0.6)', veil94: 'rgba(255, 255, 255, 0.94)', menu: 'rgba(252, 253, 254, 0.7)' },
+      { name: '深色', dark: true, tint: null, veil: 'rgba(0, 0, 0, 0.6)', veil94: 'rgba(0, 0, 0, 0.94)', menu: 'rgba(48, 49, 54, 0.64)' },
+      { name: '深色自动配色', dark: true, tint: '27 24 25', veil: 'rgba(27, 24, 25, 0.6)', veil94: 'rgba(27, 24, 25, 0.94)', menu: 'rgba(48, 49, 54, 0.64)' },
+      { name: '浅色自动配色', dark: false, tint: '230 225 222', veil: 'rgba(230, 225, 222, 0.6)', veil94: 'rgba(230, 225, 222, 0.94)', menu: 'rgba(252, 253, 254, 0.7)' },
     ]) {
       const label = `${variant} / ${scenario.name}`;
       setupSkin(scenario.dark, scenario.tint);
@@ -68,7 +74,11 @@
           </section>
         </div>
         <section id="unrelated-page" class="anotherHash_page">其他页面</section>
-        <div id="ordinary-menu">菜单</div>`;
+        <div id="ordinary-menu">菜单</div>
+        <div id="menu-surface" data-menu-material="translucent">
+          <div id="menu-material" style="background: var(--dsw-menu-surface-fill); backdrop-filter: var(--dsw-menu-backdrop-filter)"></div>
+        </div>
+        <div id="plain-surface" style="background: var(--dsw-menu-surface-fill)"></div>`;
       const task = fixture.querySelector('[data-testid="task-manager-page"]');
       expect(`${label} 任务页无 phase`, fixture.querySelector('[data-phase]'), null);
       expect(`${label} 任务页蒙版`, getComputedStyle(task).backgroundColor, scenario.veil);
@@ -77,8 +87,12 @@
       expect(`${label} 中心列保持透明`, getComputedStyle(task.parentElement).backgroundColor, 'rgba(0, 0, 0, 0)');
       expect(`${label} 不匹配任意 page 类名`, background('unrelated-page'), 'rgba(0, 0, 0, 0)');
       expect(`${label} 不改菜单变量`, getComputedStyle(document.body).getPropertyValue('--dsw-specific-menu').trim(), '');
+      expect(`${label} 菜单底色不透明`, background('menu-material'), scenario.veil94);
+      expect(`${label} 菜单去模糊`, getComputedStyle(document.querySelector('#menu-material')).backdropFilter, 'none');
+      expect(`${label} 菜单外表面保持原生值`, background('plain-surface'), scenario.menu);
       document.body.removeAttribute('data-dsh-anime-wallpaper');
       expect(`${label} 关闭皮肤恢复原生任务页`, getComputedStyle(task).backgroundColor, 'rgb(248, 248, 246)');
+      expect(`${label} 关闭皮肤恢复菜单原生值`, background('menu-material'), scenario.menu);
       setupSkin(scenario.dark, scenario.tint);
       // Mirrors the live hero row: `heroOptions` holds PPT's own
       // `modeRow` wrapper and the core Office buttons as its siblings.
@@ -87,6 +101,8 @@
           <div class="changedHash_heroWorkspaceRow">
             <button id="workspace" class="workspaceDifferent">theme</button>
             <button id="preset">标准模式</button>
+            <button id="branch" data-gitgraph-chip class="gitgraphChipHero">main</button>
+            <span data-forge-worktree=""><button id="worktree-branch" data-forge-current-branch="">main</button></span>
             <div class="changedHash_heroOptions">
               <div class="changedHash_modeRow">
                 <button id="ppt" class="differentHash_modeChip" data-desktop-ppt>PPT</button>
@@ -113,11 +129,13 @@
       expect(`${label} 保留 Office 按下填充`, background('pressed'), 'rgb(38, 38, 38)');
       expect(`${label} 保留 Office 按下文字`, getComputedStyle(document.querySelector('#pressed')).color, 'rgb(255, 255, 255)');
       expect(`${label} 工作区 chip 蒙版`, background('workspace'), scenario.veil);
+      expect(`${label} 分支 chip 蒙版`, background('branch'), scenario.veil);
+      expect(`${label} worktree 分支 chip 蒙版`, background('worktree-branch'), scenario.veil);
       expect(`${label} 不改变预设按钮`, background('preset'), 'rgba(0, 0, 0, 0)');
       expect(`${label} 不改变普通按钮`, background('ordinary'), 'rgba(0, 0, 0, 0)');
       expect(`${label} 不改变 active 按钮`, background('active-mode'), 'rgba(0, 0, 0, 0)');
       document.body.removeAttribute('data-dsh-anime-wallpaper');
-      for (const id of ['ppt', 'word', 'excel', 'legacy']) {
+      for (const id of ['ppt', 'word', 'excel', 'legacy', 'branch', 'worktree-branch']) {
         expect(`${label} 关闭皮肤 ${id} 恢复透明`, background(id), 'rgba(0, 0, 0, 0)');
       }
     }
@@ -136,7 +154,7 @@
   const skin = addStyle(forceHover);
   for (const dark of [false, true]) {
     setupSkin(dark, null);
-    fixture.innerHTML = `<section data-phase="hero"><div class="changedHash_heroOptions"><div class="changedHash_modeRow">
+    fixture.innerHTML = `<section data-phase="hero"><button id="hover-gitgraph" class="test-hover" data-gitgraph-chip>main</button><span data-forge-worktree><button id="hover-branch" class="test-hover" data-forge-current-branch>main</button></span><div class="changedHash_heroOptions"><div class="changedHash_modeRow">
       <button id="hover-ppt" class="test-hover differentHash_modeChip" data-desktop-ppt>PPT</button>
     </div>
       <button id="hover-word" class="test-hover dso-mode-action" data-office-mode="word">Word</button>
@@ -146,7 +164,7 @@
       <button id="hover-pressed" class="test-hover dso-mode-action" aria-pressed="true">按下</button>
     </div></section>`;
     const rgb = dark ? '0, 0, 0' : '255, 255, 255';
-    for (const id of ['hover-ppt', 'hover-word', 'hover-excel']) expect(`${dark ? '深' : '浅'}色 hover ${id}`, background(id), `rgba(${rgb}, 0.72)`);
+    for (const id of ['hover-ppt', 'hover-word', 'hover-excel', 'hover-gitgraph', 'hover-branch']) expect(`${dark ? '深' : '浅'}色 hover ${id}`, background(id), `rgba(${rgb}, 0.72)`);
     expect('disabled 不加深 hover', background('hover-disabled'), `rgba(${rgb}, 0.6)`);
     expect('selected 不覆盖 hover', background('hover-selected'), 'rgb(38, 38, 38)');
     expect('Office 按下不覆盖 hover', background('hover-pressed'), 'rgb(38, 38, 38)');

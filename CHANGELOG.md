@@ -15,6 +15,7 @@
 
 | 皮肤版本 | 日期 | 兼容 DSH Desktop | 兼容 Harness 内核 | 说明 |
 | --- | --- | --- | --- | --- |
+| `1.4.4` | 2026-12-03 | `0.14.1` | `0.2.2-rc.5` | 修复预设菜单在亮壁纸上发灰、git-graph 分支 chip 缺蒙版 |
 | `1.4.3` | 2026-12-02 | `0.12.1` | `0.2.1-rc.2` | 修复新会话 Word／Excel 入口蒙版在真实界面仍失效（选择器锚点已过期） |
 | `1.4.2` | 2026-11-27 | `0.12.1` | `0.2.1-rc.2` | 插件页面／弹窗通用兜底（治本）：新插件窗口与弹窗不再逐个补规则 |
 | `1.4.1` | 2026-10-22 | `0.12.1` | `0.2.1-rc.2` | 修复自动化任务页与新会话 Word／Excel 入口蒙版；补充浏览器样式回归检查 |
@@ -38,6 +39,22 @@
 - 每次适配新 DSH 版本，需要同步四处：`package.json` 的 `engines.dsh`、`skin.json` 的 `compatibility`、本文件的表格、`README.md` 的兼容性章节。
 
 ---
+
+## 1.4.4 — 2026-12-03
+
+**适配**：在当前安装的 DSH Desktop `0.14.1` / Harness `0.2.2-rc.5` 上核对并验证以下两处；`engines.dsh` 兼容声明本次未改。
+
+**修复**
+
+- **预设菜单在亮壁纸上发灰**：DSH 的菜单卡片用 `--dsw-menu-surface-fill`（深色主题 64% 黑）加 40px 背景模糊。原生深色页面上没问题，但叠到明亮壁纸（雪景）上，模糊后的亮底透上来，卡片变成中灰，白色标题和灰色说明的对比度掉得厉害。现在在菜单表面的 `[data-menu-material]` 上把填充改成与弹窗一致的 94% 蒙版，并去掉模糊；只作用于菜单表面，不全局改 token。
+- **新会话 `main` 分支 chip 没有底色**：它是 `@linxin666/dsh-client-ui-git-graph` 的 `BranchChip`，通过 portal 插进 `heroWorkspaceRow`、位于 `heroOptions` **之前**，hero 态自带 `.chipHero { background: transparent }`。因此 1.4.3 的 `[class*='heroOptions'] button` 和 Forge 的 `[data-forge-worktree]` 都命中不到它。改为按插件自己的语义钩子 `button[data-gitgraph-chip]` 补 60% 蒙版、hover 72%；Forge 的 worktree 按钮继续由 `heroOptions` 规则兜底。
+- 浏览器回归页补上这两种真实结构（菜单表面 + portal 到 hero 行的 git-graph chip），并保留关闭皮肤后的回退检查，避免再用「假的同类节点」把用例骗过。
+
+**验证**
+
+- `pnpm build` 成功；`pnpm test:styles` 通过。
+- Chromium 实跑回归页 **304 项通过、0 项失败**，覆盖深浅主题、自动配色、菜单底色/去模糊/作用域、git-graph 与 Forge 两种分支 chip、hover、关闭皮肤回退。
+- 用真实 DOM 结构 + 内置壁纸渲染修复前后对照：修复前菜单被洗成中灰、`main` 裸在壁纸上；修复后菜单为 94% 实底、`main` 与其他 chip 一致。
 
 ## 1.4.3 — 2026-12-02
 

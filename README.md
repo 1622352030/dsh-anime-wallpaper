@@ -6,7 +6,7 @@
 
 ---
 
-## 最新版本一览（v1.4.3）
+## 最新版本一览（v1.4.4）
 
 | 能力 | 说明 |
 | --- | --- |
@@ -16,7 +16,7 @@
 | 🪟 Windows 标题栏适配 | DSH 0.12.0 的标题栏亮条与左上圆角缺口已修复 |
 | 🧩 全界面覆盖 | 自动化任务页、新会话 PPT／Word／Excel 入口、工作台页、技能中心、会话页顶部标签栏、窗口标签栏、dock 面板等均已铺蒙版；另有「插件页 + 弹窗」通用兜底，新插件窗口不再逐个补规则 |
 
-> 完整变更见 [Releases](https://github.com/1622352030/dsh-anime-wallpaper/releases) 与 [CHANGELOG.md](CHANGELOG.md)。当前验证 **DSH Desktop 0.12.1 / Harness 0.2.1-rc.2**，同时保留旧内核 `0.1.x` 的兼容声明。
+> 完整变更见 [Releases](https://github.com/1622352030/dsh-anime-wallpaper/releases) 与 [CHANGELOG.md](CHANGELOG.md)。当前验证 **DSH Desktop 0.14.1 / Harness 0.2.2-rc.5**，同时保留旧内核 `0.1.x` 的兼容声明。
 
 ---
 
@@ -414,12 +414,13 @@ pnpm test:styles
 | 名称 | 是什么 | 在哪看 |
 | --- | --- | --- |
 | **DSH Desktop** | 桌面版安装包的版本 | 应用「设置 → 关于」，或安装包文件名 |
-| **Harness 内核** | 真正决定前端 DOM 的那一层，也是插件兼容性检查的对象 | DSH Desktop `0.12.0` 起内核包收进 `C:\Program Files\DSH Desktop\resources\app.asar`（不再有 unpacked 副本）；当前 Desktop `0.12.1` 中内核包版本为 `0.2.1-rc.2` |
+| **Harness 内核** | 真正决定前端 DOM 的那一层，也是插件兼容性检查的对象 | DSH Desktop `0.12.0` 起内核包收进 `C:\Program Files\DSH Desktop\resources\app.asar`（不再有 unpacked 副本）；当前 Desktop `0.14.1` 中内核包版本为 `0.2.2-rc.5` |
 
 ### 当前版本
 
 | 皮肤版本 | 兼容 DSH Desktop | 兼容 Harness 内核 |
 | --- | --- | --- |
+| `1.4.4` | `0.14.1` | `0.2.2-rc.5` |
 | `1.4.3` | `0.12.1` | `0.2.1-rc.2` |
 | `1.4.2` | `0.12.1` | `0.2.1-rc.2` |
 | `1.4.1` | `0.12.1` | `0.2.1-rc.2` |
@@ -435,6 +436,7 @@ pnpm test:styles
 
 | 皮肤版本 | 日期 | 兼容 DSH Desktop | 说明 |
 | --- | --- | --- | --- |
+| `1.4.4` | 2026-12-03 | `0.14.1` | 修复预设菜单在亮壁纸上发灰、git-graph 分支 chip 缺蒙版 |
 | `1.4.3` | 2026-12-02 | `0.12.1` | 修复新会话 Word／Excel 入口蒙版在真实界面仍失效（选择器锚点更新为 `heroOptions` / `.dso-mode-action`） |
 | `1.4.2` | 2026-11-27 | `0.12.1` | 插件页面／弹窗通用兜底（治本），新插件窗口不再逐个补规则 |
 | `1.4.1` | 2026-10-22 | `0.12.1` | 修复自动化任务页与新会话 Word／Excel 入口蒙版；补充样式回归检查 |
