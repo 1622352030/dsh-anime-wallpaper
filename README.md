@@ -6,7 +6,7 @@
 
 ---
 
-## 最新版本一览（v1.4.4）
+## 最新版本一览（v1.4.5）
 
 | 能力 | 说明 |
 | --- | --- |
@@ -15,8 +15,9 @@
 | 🎨 **自动配色**（新） | 从当前壁纸取色重染蒙版：深色主题给深蒙版衬白字、浅色主题给浅蒙版衬黑字。**默认关闭，关掉即回原黑白** |
 | 🪟 Windows 标题栏适配 | DSH 0.12.0 的标题栏亮条与左上圆角缺口已修复 |
 | 🧩 全界面覆盖 | 自动化任务页、新会话 PPT／Word／Excel 入口、工作台页、技能中心、会话页顶部标签栏、窗口标签栏、dock 面板等均已铺蒙版；另有「插件页 + 弹窗」通用兜底，新插件窗口不再逐个补规则 |
+| 🩹 **DSH 0.3.0 主题变量适配**（新） | DSH 0.3.0 把主题色写成 `<body>` 的内联 CSS 变量并覆盖皮肤；`1.4.5` 用 `!important` 夺回 `--dsw-alias-bg-base` / `--dsw-alias-bg-layer-1`，工作台卡片与插件页标签栏的写死实色也一并透明化，会话页与各插件页重新透出壁纸 |
 
-> 完整变更见 [Releases](https://github.com/1622352030/dsh-anime-wallpaper/releases) 与 [CHANGELOG.md](CHANGELOG.md)。当前验证 **DSH Desktop 0.14.1 / Harness 0.2.2-rc.5**，同时保留旧内核 `0.1.x` 的兼容声明。
+> 完整变更见 [Releases](https://github.com/1622352030/dsh-anime-wallpaper/releases) 与 [CHANGELOG.md](CHANGELOG.md)。当前验证 **DSH Desktop 0.17.0 / Harness 0.3.0-rc.4**，同时保留旧内核 `0.1.x`、`0.2.x` 的兼容声明。
 
 ---
 
@@ -414,12 +415,13 @@ pnpm test:styles
 | 名称 | 是什么 | 在哪看 |
 | --- | --- | --- |
 | **DSH Desktop** | 桌面版安装包的版本 | 应用「设置 → 关于」，或安装包文件名 |
-| **Harness 内核** | 真正决定前端 DOM 的那一层，也是插件兼容性检查的对象 | DSH Desktop `0.12.0` 起内核包收进 `C:\Program Files\DSH Desktop\resources\app.asar`（不再有 unpacked 副本）；当前 Desktop `0.14.1` 中内核包版本为 `0.2.2-rc.5` |
+| **Harness 内核** | 真正决定前端 DOM 的那一层，也是插件兼容性检查的对象 | DSH Desktop `0.12.0` 起内核包收进 `C:\Program Files\DSH Desktop\resources\app.asar`（不再有 unpacked 副本）；当前 Desktop `0.17.0` 中内核包版本为 `0.3.0-rc.4` |
 
 ### 当前版本
 
 | 皮肤版本 | 兼容 DSH Desktop | 兼容 Harness 内核 |
 | --- | --- | --- |
+| `1.4.5` | `0.17.0` | `0.3.0-rc.4` |
 | `1.4.4` | `0.14.1` | `0.2.2-rc.5` |
 | `1.4.3` | `0.12.1` | `0.2.1-rc.2` |
 | `1.4.2` | `0.12.1` | `0.2.1-rc.2` |
@@ -430,12 +432,34 @@ pnpm test:styles
 | `1.2.0` | `0.10.0` | `0.1.7-rc.2` |
 | `1.1.1` | `0.10.0` | `0.1.7-rc.2` |
 
-皮肤在 `package.json` 里用 `engines.dsh` 声明兼容的内核范围（当前 `^0.1.7-rc.2 || ^0.2.1-rc.2`）。本次加入已验证的 `0.2.1-rc.2` 兼容段，同时保留旧 `0.1.x`；未知的 `0.3.x` 不包含在内。兼容声明不保证每个新增页面都有合适蒙版，DSH 升级后仍应核对实际页面。
+皮肤在 `package.json` 里用 `engines.dsh` 声明兼容的内核范围（当前 `^0.1.7-rc.2 || ^0.2.1-rc.2 || ^0.3.0-rc.4`）。本次加入已验证的 `0.3.0-rc.4` 兼容段，同时保留旧 `0.1.x`、`0.2.x`。兼容声明不保证每个新增页面都有合适蒙版，DSH 升级后仍应核对实际页面。
+
+### v1.4.5 适配说明：DSH 0.3.0 把主题色写成了内联变量
+
+DSH Desktop `0.17.0`（Harness `0.3.0-rc.4`）启动后会把计算好的主题色直接写到 `<body>` 的内联样式上，例如：
+
+```text
+--dsw-alias-bg-base: var(--dsw-static-neutral-bluish-900)   /* #1b1b1c */
+--dsw-alias-bg-layer-1: color-mix(in srgb, ...)
+--dsw-alias-bg-layer-2: color-mix(in srgb, ...)
+--dsw-alias-bg-document-preview: ...
+```
+
+内联声明优先级高于皮肤样式表里普通的 `body[data-dsh-anime-wallpaper] { --dsw-alias-bg-base: transparent }`，因此旧覆盖被静默忽略：会话页的 `ConversationRoot`（`.wSkVaW_root`）、空标签宿主（`.RifKSG_emptyTabHost`）、技能中心面板等所有读取 `--dsw-alias-bg-base` 的表面重新变成 `#1b1b1c` 实色；只有未被内联的 `--dsw-specific-sidebar-fill` 仍生效，所以看起来只有侧栏还有壁纸。
+
+`1.4.5` 的处理：
+
+- 在亮/暗两个 `body` 变量块中给 `--dsw-alias-bg-base: transparent` 与 `--dsw-alias-bg-layer-1: rgb(var(--aw-veil-rgb) / 0.6)` 加 `!important`，作者样式表的 important 声明可以压过非 important 的内联样式；`layer-2` / `document-preview` 与菜单、弹窗相关 token 故意保留宿主的实色，保证下拉菜单、对话框和浮层的可读性。
+- 工作台/插件市场的卡片 `.dshWbCard` 与缩略图占位 `img.dshWbCardScreenshot` 直接写死了壳层灰 `rgb(53, 54, 56)`，并不走主题变量；单独改为 60% / 15% 蒙版。
+- 插件管理页的分段标签栏 `.pageTabList`（`X_2TxG_pageTabList`）原本是实色 `#353638`，改为 35% 半透明。
+
+已在 DSH Desktop `0.17.0` 实测：对话页、工作台/插件市场、插件页、自动化任务、技能中心、免费搜索页均能透出壁纸；仅“更多”菜单等浮层保持深色实底。DOM 采样与构建说明见 [`CHANGELOG.md`](CHANGELOG.md)。
 
 ### 历史版本
 
 | 皮肤版本 | 日期 | 兼容 DSH Desktop | 说明 |
 | --- | --- | --- | --- |
+| `1.4.5` | 2027-01-02 | `0.17.0` | 适配 DSH 0.3.0 内联主题变量（`!important` 夺回 `bg-base` / `bg-layer-1`）；工作台卡片、插件页标签栏透明化；全页面恢复透出壁纸 |
 | `1.4.4` | 2026-12-03 | `0.14.1` | 修复预设菜单在亮壁纸上发灰、git-graph 分支 chip 缺蒙版 |
 | `1.4.3` | 2026-12-02 | `0.12.1` | 修复新会话 Word／Excel 入口蒙版在真实界面仍失效（选择器锚点更新为 `heroOptions` / `.dso-mode-action`） |
 | `1.4.2` | 2026-11-27 | `0.12.1` | 插件页面／弹窗通用兜底（治本），新插件窗口不再逐个补规则 |

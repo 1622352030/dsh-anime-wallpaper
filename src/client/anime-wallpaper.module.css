@@ -25,10 +25,19 @@ body[data-dsh-anime-wallpaper] {
    * at runtime — nothing else needs to change, and clearing it restores the
    * original look exactly. */
   --aw-veil-rgb: 255 255 255;
-  --dsw-alias-bg-base: transparent;
+  /* DSH 0.3.0+ writes theme colours as INLINE custom properties on <body>
+   * (`--dsw-alias-bg-base`, `--dsw-alias-bg-layer-1`, `--dsw-alias-bg-layer-2`,
+   * `--dsw-alias-bg-document-preview`). Inline declarations outrank normal
+   * stylesheet rules, so the plain overrides below were silently ignored and
+   * every `var(--dsw-alias-bg-base)` surface (ConversationRoot, the dockkit
+   * tab host, the skill centre panel …) painted the opaque theme base.
+   * `!important` on the author declaration wins over a non-important inline
+   * style; only the two tokens this skin actually re-points need it
+   * (layer-2 / document-preview deliberately keep the host's opaque value). */
+  --dsw-alias-bg-base: transparent !important;
   --dsw-specific-sidebar-fill: transparent;
   /* Raised surfaces (trajectory table, tool cards, settings sections) → 60% veil. */
-  --dsw-alias-bg-layer-1: rgb(var(--aw-veil-rgb) / 0.6);
+  --dsw-alias-bg-layer-1: rgb(var(--aw-veil-rgb) / 0.6) !important;
   /* Composer card + selector/chip fills → 60% veil. */
   --dsw-specific-input-major: rgb(var(--aw-veil-rgb) / 0.8);
   --dsw-specific-selector: rgb(var(--aw-veil-rgb) / 0.6);
@@ -58,9 +67,9 @@ body[data-dsh-anime-wallpaper][data-ds-dark-theme] {
   /* Original design: black veil in the dark theme. 自动配色 overrides this
    * inline on <body>; removing the override restores exactly this value. */
   --aw-veil-rgb: 0 0 0;
-  --dsw-alias-bg-base: transparent;
+  --dsw-alias-bg-base: transparent !important;
   --dsw-specific-sidebar-fill: transparent;
-  --dsw-alias-bg-layer-1: rgb(var(--aw-veil-rgb) / 0.6);
+  --dsw-alias-bg-layer-1: rgb(var(--aw-veil-rgb) / 0.6) !important;
   --dsw-specific-input-major: rgb(var(--aw-veil-rgb) / 0.8);
   --dsw-specific-selector: rgb(var(--aw-veil-rgb) / 0.6);
   --dsw-alias-bg-overlay: rgb(var(--aw-veil-rgb) / 0.6);
@@ -730,6 +739,34 @@ body[data-dsh-anime-wallpaper] div[class*='dshWbMedia'] {
 
 body[data-dsh-anime-wallpaper][data-ds-dark-theme] div[class*='dshWbMedia'] {
   background: rgb(var(--aw-veil-rgb) / 0.06);
+}
+
+/* DSH Desktop 0.17 / web 0.3.0: the workbench / plugin-market cards are painted
+ * with a literal shell grey `rgb(53, 54, 56)` on the card itself (not through
+ * a theme variable), so they stayed opaque slabs on every wallpaper once the
+ * page root got its veil. Give the card the same single 60% veil; the page
+ * root behind it is already veiled, so use the solid-inside-card veil only
+ * (no extra root alpha here) and keep the text colours untouched.
+ * `dshWbCardScreenshot` is a placeholder background behind the screenshot
+ * <img>; soften it to a faint wash instead of the opaque grey well. */
+body[data-dsh-anime-wallpaper] [class~='dshWbCard'] {
+  background: rgb(var(--aw-veil-rgb) / 0.6) !important;
+}
+
+body[data-dsh-anime-wallpaper] img[class~='dshWbCardScreenshot'] {
+  background: rgb(var(--aw-veil-rgb) / 0.15) !important;
+}
+
+/* 插件 page (dsh-client-ui-plugin-manager): the segmented tab strip
+ * (`ujHpoa_tabs X_2TxG_pageTabList`) paints a solid layer-3 grey (#353638)
+ * on top of the already-veiled page root. Replace it with a light translucent
+ * pill so the active tab chip still pops while the wallpaper shows through. */
+body[data-dsh-anime-wallpaper] [class*='pageTabList'] {
+  background: rgb(var(--aw-veil-rgb) / 0.35) !important;
+}
+
+body[data-dsh-anime-wallpaper][data-ds-dark-theme] [class*='pageTabList'] {
+  background: rgb(var(--aw-veil-rgb) / 0.35) !important;
 }
 
 /* ------------------------------------------------------------------ */
