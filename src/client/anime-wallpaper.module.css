@@ -220,12 +220,23 @@ body[data-dsh-anime-wallpaper][data-ds-dark-theme] :is([data-pane='rightbar'], [
 }
 
 /* A fullscreen right panel leaves the track (`position: fixed; inset: 0`) and
- * therefore has to carry its own veil. */
-body[data-dsh-anime-wallpaper] [data-sidebar-right-panel='fullscreen'] {
+ * therefore has to carry its own veil — but ONLY while it is actually open.
+ *
+ * DSH 0.3.0's responsive layout keeps the right-panel element mounted at
+ * `position: absolute; inset: 0` even when it is closed. On a narrow window
+ * `autoFullscreen` flips `data-sidebar-right-panel` from `push` to `fullscreen`
+ * regardless of `expanded`; the closed panel is hidden by the host's own CSS
+ * but the old unconditional `[data-sidebar-right-panel='fullscreen']` veil
+ * still painted a full-viewport 60% black layer on top of the already-veiled
+ * conversation column (two 60% layers ≈ 84% dark → the transcript suddenly
+ * went nearly opaque as soon as the window was narrowed). The host marks an
+ * actually visible panel with `data-sidebar-right-open`; gate the veil on it
+ * (and the opening transition flag) so the closed ghost stays transparent. */
+body[data-dsh-anime-wallpaper] [data-sidebar-right-panel='fullscreen']:is([data-sidebar-right-open], [data-sidebar-right-opening]) {
   background: rgb(var(--aw-veil-rgb) / 0.6);
 }
 
-body[data-dsh-anime-wallpaper][data-ds-dark-theme] [data-sidebar-right-panel='fullscreen'] {
+body[data-dsh-anime-wallpaper][data-ds-dark-theme] [data-sidebar-right-panel='fullscreen']:is([data-sidebar-right-open], [data-sidebar-right-opening]) {
   background: rgb(var(--aw-veil-rgb) / 0.6);
 }
 

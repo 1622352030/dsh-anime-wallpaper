@@ -6,7 +6,7 @@
 
 ---
 
-## 最新版本一览（v1.4.5）
+## 最新版本一览（v1.4.6）
 
 | 能力 | 说明 |
 | --- | --- |
@@ -15,7 +15,8 @@
 | 🎨 **自动配色**（新） | 从当前壁纸取色重染蒙版：深色主题给深蒙版衬白字、浅色主题给浅蒙版衬黑字。**默认关闭，关掉即回原黑白** |
 | 🪟 Windows 标题栏适配 | DSH 0.12.0 的标题栏亮条与左上圆角缺口已修复 |
 | 🧩 全界面覆盖 | 自动化任务页、新会话 PPT／Word／Excel 入口、工作台页、技能中心、会话页顶部标签栏、窗口标签栏、dock 面板等均已铺蒙版；另有「插件页 + 弹窗」通用兜底，新插件窗口不再逐个补规则 |
-| 🩹 **DSH 0.3.0 主题变量适配**（新） | DSH 0.3.0 把主题色写成 `<body>` 的内联 CSS 变量并覆盖皮肤；`1.4.5` 用 `!important` 夺回 `--dsw-alias-bg-base` / `--dsw-alias-bg-layer-1`，工作台卡片与插件页标签栏的写死实色也一并透明化，会话页与各插件页重新透出壁纸 |
+| 🩹 DSH 0.3.0 主题变量适配 | DSH 0.3.0 把主题色写成 `<body>` 的内联 CSS 变量并覆盖皮肤；`1.4.5` 用 `!important` 夺回 `--dsw-alias-bg-base` / `--dsw-alias-bg-layer-1`，工作台卡片与插件页标签栏的写死实色也一并透明化，会话页与各插件页重新透出壁纸 |
+| 🪟 **窄窗口“幽灵蒙版”修复**（新） | 在窄窗口中 DSH 会把已收起的右侧栏容器也标记为 `data-sidebar-right-panel="fullscreen"`；`1.4.6` 只在 `data-sidebar-right-open` / `data-sidebar-right-opening` 时给它蒙版，不再与中心列叠成 84% 的深黑 |
 
 > 完整变更见 [Releases](https://github.com/1622352030/dsh-anime-wallpaper/releases) 与 [CHANGELOG.md](CHANGELOG.md)。当前验证 **DSH Desktop 0.17.0 / Harness 0.3.0-rc.4**，同时保留旧内核 `0.1.x`、`0.2.x` 的兼容声明。
 
@@ -421,6 +422,7 @@ pnpm test:styles
 
 | 皮肤版本 | 兼容 DSH Desktop | 兼容 Harness 内核 |
 | --- | --- | --- |
+| `1.4.6` | `0.17.0` | `0.3.0-rc.4` |
 | `1.4.5` | `0.17.0` | `0.3.0-rc.4` |
 | `1.4.4` | `0.14.1` | `0.2.2-rc.5` |
 | `1.4.3` | `0.12.1` | `0.2.1-rc.2` |
@@ -455,10 +457,27 @@ DSH Desktop `0.17.0`（Harness `0.3.0-rc.4`）启动后会把计算好的主题�
 
 已在 DSH Desktop `0.17.0` 实测：对话页、工作台/插件市场、插件页、自动化任务、技能中心、免费搜索页均能透出壁纸；仅“更多”菜单等浮层保持深色实底。DOM 采样与构建说明见 [`CHANGELOG.md`](CHANGELOG.md)。
 
+### v1.4.6 修复说明：窄窗口下会话区多出一层蒙版
+
+DSH 的右侧栏容器 `.P3OORG_panel` 在窄窗口下会启用 `autoFullscreen`，把 `data-sidebar-right-panel` 从 `push` 切换成 `fullscreen`，并且**即使在收起状态**（没有 `data-sidebar-right-open`）也以 `position: absolute` 占满整个内容区；宿主自己的样式会隐藏面板内容。
+
+旧皮肤的规则 `[data-sidebar-right-panel='fullscreen'] { background: rgb(var(--aw-veil-rgb) / 0.6) }` 不判断是否展开，于是给这个看不见的容器也铺了 60% 黑蒙版；它与会话列已有的 60% 蒙版叠加成 `1 - 0.4×0.4 = 84%`，窗口一横向缩小，会话区就突然变成几乎不透明的深黑。
+
+`1.4.6` 把全屏右栏的蒙版限定为只在面板真正可见时生效：
+
+```css
+[data-sidebar-right-panel='fullscreen']:is([data-sidebar-right-open], [data-sidebar-right-opening]) {
+  background: rgb(var(--aw-veil-rgb) / 0.6);
+}
+```
+
+实测 544px 宽窗口：修复前 `centerCol` 与 `P3OORG_panel` 同时为 `rgba(0,0,0,0.6)`（该区域截图平均亮度 38.6）；修复后只剩 `centerCol` 一层（平均亮度 98.4），右侧栏真正展开或处于打开动画时蒙版仍然生效。
+
 ### 历史版本
 
 | 皮肤版本 | 日期 | 兼容 DSH Desktop | 说明 |
 | --- | --- | --- | --- |
+| `1.4.6` | 2027-01-02 | `0.17.0` | 窄窗口下给已收起的全屏右栏容器也铺了第二层 60% 蒙版；改为仅在 `data-sidebar-right-open` / `data-sidebar-right-opening` 时生效 |
 | `1.4.5` | 2027-01-02 | `0.17.0` | 适配 DSH 0.3.0 内联主题变量（`!important` 夺回 `bg-base` / `bg-layer-1`）；工作台卡片、插件页标签栏透明化；全页面恢复透出壁纸 |
 | `1.4.4` | 2026-12-03 | `0.14.1` | 修复预设菜单在亮壁纸上发灰、git-graph 分支 chip 缺蒙版 |
 | `1.4.3` | 2026-12-02 | `0.12.1` | 修复新会话 Word／Excel 入口蒙版在真实界面仍失效（选择器锚点更新为 `heroOptions` / `.dso-mode-action`） |
